@@ -41,7 +41,14 @@ class RTLearner(object):
         :return: The GT username of the student
         :rtype: str
         """
-        return "dliu449"  # replace tb34 with your Georgia Tech username
+        return "dliu449"
+
+    def study_group(self):
+        """
+        :A comma separated string of GT_Name of each member of your study group
+        :rtype: str
+        """
+        return "dliu449"
 
     def add_evidence(self, data_x, data_y):
         """
@@ -84,14 +91,13 @@ class RTLearner(object):
         if data.shape[0] <= self.leaf_size or len(np.unique(data[:, -1])) == 1:
             return np.array([[-1, np.mean(data[:, -1]), -1, -1]])
         else:
-            indx = np.random.randint(data.shape[1] - 1)  # Use absolute correlation
+            indx = np.random.randint(data.shape[1] - 1)
             if self.verbose: print(indx)
             splitVal = np.median(data[:, indx])
 
             left_mask = data[:, indx] <= splitVal
             right_mask = data[:, indx] > splitVal
 
-            # Additional stopping condition - if split doesn't divide the data
             if np.sum(left_mask) == 0 or np.sum(right_mask) == 0:
                 return np.array([[-1, np.mean(data[:, -1]), -1, -1]])
 

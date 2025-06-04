@@ -1,4 +1,6 @@
 """"""
+from random import shuffle
+
 """  		  	   		 	 	 			  		 			 	 	 		 		 	
 A simple wrapper for linear regression.  (c) 2015 Tucker Balch  		  	   		 	 	 			  		 			 	 	 		 		 	
 
@@ -28,18 +30,29 @@ import numpy as np
 
 class BagLearner(object):
 
-    def __init__(self, verbose=False):
+    def __init__(self, learner, kwargs, bags, boost, verbose=False):
         """
         Constructor method
         """
-        pass  # move along, these aren't the drones you're looking for
+        self.verbose = verbose
+        self.learners = []
+        for i in range(0, bags):
+            self.learners.append(learner(**kwargs))
+        self.boost = boost
 
     def author(self):
         """
         :return: The GT username of the student
         :rtype: str
         """
-        return "dliu449"  # replace tb34 with your Georgia Tech username
+        return "dliu449"
+
+    def study_group(self):
+        """
+        :A comma separated string of GT_Name of each member of your study group
+        :rtype: str
+        """
+        return "dliu449"
 
     def add_evidence(self, data_x, data_y):
         """
@@ -50,15 +63,14 @@ class BagLearner(object):
         :param data_y: The value we are attempting to predict given the X data
         :type data_y: numpy.ndarray
         """
+        ROWS = data_x.shape[0]
+        for learner in self.learners:
+            indxs = np.random.choice(ROWS, size=ROWS, replace=False)
 
-        # slap on 1s column so linear regression finds a constant term
-        new_data_x = np.ones([data_x.shape[0], data_x.shape[1] + 1])
-        new_data_x[:, 0: data_x.shape[1]] = data_x
+            X_train = data_x[indxs]
+            Y_train = data_y[indxs]
 
-        # build and save the model
-        self.model_coefs, residuals, rank, s = np.linalg.lstsq(
-            new_data_x, data_y, rcond=None
-        )
+            learner.add_evidence(X_train, Y_train)
 
     def query(self, points):
         """
@@ -69,9 +81,11 @@ class BagLearner(object):
         :return: The predicted result of the input data according to the trained model
         :rtype: numpy.ndarray
         """
-        return (self.model_coefs[:-1] * points).sum(axis=1) + self.model_coefs[
-            -1
-        ]
+        res = np.empty((len(self.learners), points.shape[0]))
+        for i, learner in enumerate(self.learners):
+            res[i] = learner.query(points)
+        return np.mean(res, axis=0)
+
 
 
 if __name__ == "__main__":

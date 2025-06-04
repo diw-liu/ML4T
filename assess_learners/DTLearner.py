@@ -15,7 +15,14 @@ class DTLearner(object):
         :return: The GT username of the student
         :rtype: str
         """
-        return "dliu449"  # replace tb34 with your Georgia Tech username
+        return "dliu449"
+
+    def study_group(self):
+        """
+        :A comma separated string of GT_Name of each member of your study group
+        :rtype: str
+        """
+        return "dliu449"
 
     def add_evidence(self, data_x, data_y):
         """
@@ -59,14 +66,12 @@ class DTLearner(object):
             return np.array([[-1, np.mean(data[:, -1]), -1, -1]])
         else:
             correlations = np.array([np.corrcoef(data[:, i], data[:, -1])[0, 1] for i in range(data.shape[1] - 1)])
-            # correlations = np.nan_to_num(correlations)  # Handle NaN correlations
-            indx = np.argmax(correlations) # Use absolute correlation
+            indx = np.argmax(correlations)
             splitVal = np.median(data[:, indx])
 
             left_mask = data[:, indx] <= splitVal
             right_mask = data[:, indx] > splitVal
 
-            # Additional stopping condition - if split doesn't divide the data
             if np.sum(left_mask) == 0 or np.sum(right_mask) == 0:
                 return np.array([[-1, np.mean(data[:, -1]), -1, -1]])
 

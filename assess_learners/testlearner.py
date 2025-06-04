@@ -31,6 +31,8 @@ import numpy as np
 import LinRegLearner as lrl  		  	   		 	 	 			  		 			 	 	 		 		 	
 import DTLearner as dt
 import RTLearner as rt
+import BagLearner as bl
+import InsaneLearner as it
 
 if __name__ == "__main__":  		  	   		 	 	 			  		 			 	 	 		 		 	
     if len(sys.argv) != 2:  		  	   		 	 	 			  		 			 	 	 		 		 	
@@ -55,7 +57,7 @@ if __name__ == "__main__":
     print(f"{test_y.shape}")  		  	   		 	 	 			  		 			 	 	 		 		 	
   		  	   		 	 	 			  		 			 	 	 		 		 	
     # create a learner and train it  		  	   		 	 	 			  		 			 	 	 		 		 	
-    learner = rt.RTLearner(leaf_size=1, verbose=True)  # create a LinRegLearner
+    learner = it.InsaneLearner(verbose = False)
     learner.add_evidence(train_x, train_y)  # train it  		  	   		 	 	 			  		 			 	 	 		 		 	
     print(learner.author())  		  	   		 	 	 			  		 			 	 	 		 		 	
   		  	   		 	 	 			  		 			 	 	 		 		 	
