@@ -30,15 +30,16 @@ import numpy as np
   		  	   		 	 	 			  		 			 	 	 		 		 	
 import LinRegLearner as lrl  		  	   		 	 	 			  		 			 	 	 		 		 	
 import DTLearner as dt
+import RTLearner as rt
 
 if __name__ == "__main__":  		  	   		 	 	 			  		 			 	 	 		 		 	
     if len(sys.argv) != 2:  		  	   		 	 	 			  		 			 	 	 		 		 	
         print("Usage: python testlearner.py <filename>")  		  	   		 	 	 			  		 			 	 	 		 		 	
         sys.exit(1)  		  	   		 	 	 			  		 			 	 	 		 		 	
-    inf = open(sys.argv[1])  		  	   		 	 	 			  		 			 	 	 		 		 	
-    data = np.array(  		  	   		 	 	 			  		 			 	 	 		 		 	
-        [list(map(float, s.strip().split(","))) for s in inf.readlines()]
-    )  		  	   		 	 	 			  		 			 	 	 		 		 	
+    inf = open(sys.argv[1])
+    data = np.array(
+        [list(map(float, s.strip().split(",")[1:])) for s in inf.readlines()[1:]]
+    )
   		  	   		 	 	 			  		 			 	 	 		 		 	
     # compute how much of the data is training and testing  		  	   		 	 	 			  		 			 	 	 		 		 	
     train_rows = int(0.6 * data.shape[0])  		  	   		 	 	 			  		 			 	 	 		 		 	
@@ -54,7 +55,7 @@ if __name__ == "__main__":
     print(f"{test_y.shape}")  		  	   		 	 	 			  		 			 	 	 		 		 	
   		  	   		 	 	 			  		 			 	 	 		 		 	
     # create a learner and train it  		  	   		 	 	 			  		 			 	 	 		 		 	
-    learner = dt.DTLearner(leaf_size=1, verbose=True)  # create a LinRegLearner
+    learner = rt.RTLearner(leaf_size=1, verbose=True)  # create a LinRegLearner
     learner.add_evidence(train_x, train_y)  # train it  		  	   		 	 	 			  		 			 	 	 		 		 	
     print(learner.author())  		  	   		 	 	 			  		 			 	 	 		 		 	
   		  	   		 	 	 			  		 			 	 	 		 		 	

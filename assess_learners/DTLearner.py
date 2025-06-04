@@ -1,6 +1,5 @@
 import numpy as np
 
-
 class DTLearner(object):
 
     def __init__(self, leaf_size, verbose=False):
@@ -9,6 +8,7 @@ class DTLearner(object):
         """
         self.leaf_size = leaf_size
         self.verbose = verbose
+        self.DT_tree = None
 
     def author(self):
         """
@@ -26,15 +26,8 @@ class DTLearner(object):
         :param data_y: The value we are attempting to predict given the X data
         :type data_y: numpy.ndarray
         """
-
-        # slap on 1s column so linear regression finds a constant term
-        new_data_x = np.ones([data_x.shape[0], data_x.shape[1] + 1])
-        new_data_x[:, 0: data_x.shape[1]] = data_x
-
-        # build and save the model
-        self.model_coefs, residuals, rank, s = np.linalg.lstsq(
-            new_data_x, data_y, rcond=None
-        )
+        combined = np.column_stack((data_x, data_y))
+        self.DT_tree = self.build_tree(combined)
 
     def query(self, points):
         """
@@ -45,13 +38,42 @@ class DTLearner(object):
         :return: The predicted result of the input data according to the trained model
         :rtype: numpy.ndarray
         """
-        return (self.model_coefs[:-1] * points).sum(axis=1) + self.model_coefs[
-            -1
-        ]
+        res = np.empty(points.shape[0])
+        for i, point in enumerate(points):
+            ind = 0
+            while ind < self.DT_tree.shape[0]:
+                factor, value, left, right = self.DT_tree[ind]
+                if factor == -1 and left == -1 and right == -1:
+                    res[i] = value
+                    break
+                if point[int(factor)] <= value:
+                    ind += int(left)
+                else:
+                    ind += int(right)
+
+        if self.verbose: print(res)
+        return res
 
     def build_tree(self, data):
-        pass
+        if data.shape[0] <= self.leaf_size or len(np.unique(data[:, -1])) == 1:
+            return np.array([[-1, np.mean(data[:, -1]), -1, -1]])
+        else:
+            correlations = np.array([np.corrcoef(data[:, i], data[:, -1])[0, 1] for i in range(data.shape[1] - 1)])
+            # correlations = np.nan_to_num(correlations)  # Handle NaN correlations
+            indx = np.argmax(correlations) # Use absolute correlation
+            splitVal = np.median(data[:, indx])
 
+            left_mask = data[:, indx] <= splitVal
+            right_mask = data[:, indx] > splitVal
+
+            # Additional stopping condition - if split doesn't divide the data
+            if np.sum(left_mask) == 0 or np.sum(right_mask) == 0:
+                return np.array([[-1, np.mean(data[:, -1]), -1, -1]])
+
+            left_tree = self.build_tree(data[left_mask])
+            right_tree = self.build_tree(data[right_mask])
+            root = np.array([indx, splitVal, 1, left_tree.shape[0] + 1])
+            return np.vstack((root, left_tree, right_tree))
 
 if __name__ == "__main__":
     print("the secret clue is 'zzyzx'")
