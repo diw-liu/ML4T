@@ -34,7 +34,7 @@ class RTLearner(object):
         """
         self.leaf_size = leaf_size
         self.verbose = verbose
-        self.DT_tree = None
+        self.RT_tree = None
 
     def author(self):
         """
@@ -60,7 +60,7 @@ class RTLearner(object):
         :type data_y: numpy.ndarray
         """
         combined = np.column_stack((data_x, data_y))
-        self.DT_tree = self.build_tree(combined)
+        self.RT_tree = self.build_tree(combined)
 
     def query(self, points):
         """
@@ -74,8 +74,8 @@ class RTLearner(object):
         res = np.empty(points.shape[0])
         for i, point in enumerate(points):
             ind = 0
-            while ind < self.DT_tree.shape[0]:
-                factor, value, left, right = self.DT_tree[ind]
+            while ind < self.RT_tree.shape[0]:
+                factor, value, left, right = self.RT_tree[ind]
                 if factor == -1 and left == -1 and right == -1:
                     res[i] = value
                     break

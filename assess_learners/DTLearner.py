@@ -66,7 +66,8 @@ class DTLearner(object):
             return np.array([[-1, np.mean(data[:, -1]), -1, -1]])
         else:
             correlations = np.array([np.corrcoef(data[:, i], data[:, -1])[0, 1] for i in range(data.shape[1] - 1)])
-            indx = np.argmax(correlations)
+            abs_correlations = np.abs(correlations)
+            indx = np.argmax(abs_correlations)
             splitVal = np.median(data[:, indx])
 
             left_mask = data[:, indx] <= splitVal
