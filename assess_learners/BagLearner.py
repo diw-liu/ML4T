@@ -66,7 +66,6 @@ class BagLearner(object):
         ROWS = data_x.shape[0]
         for learner in self.learners:
             indxs = np.random.choice(ROWS, size=ROWS, replace=True)
-
             X_train = data_x[indxs]
             Y_train = data_y[indxs]
 

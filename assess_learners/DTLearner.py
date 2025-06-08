@@ -73,6 +73,7 @@ class DTLearner(object):
             left_mask = data[:, indx] <= splitVal
             right_mask = data[:, indx] > splitVal
 
+            # Edge Case empty subtree
             if np.sum(left_mask) == 0 or np.sum(right_mask) == 0:
                 return np.array([[-1, np.mean(data[:, -1]), -1, -1]])
 
