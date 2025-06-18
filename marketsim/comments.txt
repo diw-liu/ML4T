@@ -1,0 +1,16 @@
+<pre>--- Summary ---
+Tests passed: 0 out of 1
+
+--- Details ---
+Test #0: failed 
+Test case description: Orders 1
+IncorrectOutput: Test failed on one or more output criteria.
+  Inputs:
+{'orders_file': 'orders-01.csv', 'start_val': 1000000, 'commission': 0.0, 'impact': 0.0}
+  Failures:
+   Incorrect number of days: 104, expected 245
+   Incorrect final value: 119.8, expected 1115569.2
+   Incorrect sharpe ratio: 2.2890152113226407, expected 0.612340613407
+   Incorrect avg daily return: 0.0022591637988428454, expected 0.00055037432146
+
+</pre>

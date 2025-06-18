@@ -11,8 +11,6 @@ class InsaneLearner(object):
         ROWS = data_x.shape[0]
         for learner in self.learners:
             indxs = np.random.choice(ROWS, size=ROWS, replace=True)
-            X_train = data_x[indxs]
-            Y_train = data_y[indxs]
+            X_train, Y_train = data_x[indxs], data_y[indxs]
             learner.add_evidence(X_train, Y_train)
-    def query(self, points):
-        return np.mean([l.query(points) for l in self.learners], axis=0)
+    def query(self, points): return np.mean([l.query(points) for l in self.learners], axis=0)
