@@ -27,21 +27,25 @@ def testPolicy(symbol="AAPL", sd=dt.datetime(2010, 1, 1), ed=dt.datetime(2011,12
     # Return Type
     #     pandas.DataFrame
     symbols = [symbol]
-    print(symbols)
     prices = get_data(symbols, pd.date_range(sd, ed))[symbols]
-    print(prices)
-    res = pd.DataFrame(0, index=prices.index, columns=symbols)
-    for i in range(len(prices)-1):
-        current_price = prices.iloc[i][symbol]
-        next_price = prices.iloc[i + 1][symbol]
-        if next_price > current_price:
-            target_position = 1000  # Go long
-        elif next_price < current_price:
-            target_position = -1000  # Go short
-        else:
-            target_position = 0  # Stay neutral
-    print(res)
-    print(prices)
+    price_series = prices[symbol]
+    price_diff = price_series.shift(-1) - price_series
 
-if __name__ == "__main__":
-    testPolicy(symbol="AAPL", sd=dt.datetime(2010, 1, 1), ed=dt.datetime(2011,12,31), sv = 100000)
+    target_position = pd.Series(0, index=price_series.index)
+    target_position[price_diff > 0] = 1000
+    target_position[price_diff < 0] = -1000
+
+    prev_position = target_position.shift(1).fillna(0).astype(int)
+    shares = (target_position - prev_position).abs()
+
+    trade_dates = prices.index[shares != 0]
+    orders = ["BUY" if tp > 0 else "SELL" for tp in target_position[shares != 0]]
+
+    res = pd.DataFrame({
+        'Date': trade_dates,
+        'Symbol': symbol,
+        'Order': orders,
+        'Shares': shares[shares != 0].astype(int)
+    })
+    res.set_index('Date', inplace=True)
+    return res
