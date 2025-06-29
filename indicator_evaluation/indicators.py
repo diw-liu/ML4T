@@ -21,27 +21,56 @@
 #
 # You are not required to implement Indicators as a class.
 #
+import pandas as pd
 
 class Indicators:
     def __init__(self, dataframe):
         self.dataframe = dataframe
 
+    def _sma(self, days):
+        return self.dataframe.rolling(window=days, min_periods=days).mean().squeeze()
+
+    def _std(self,days):
+        return self.dataframe.rolling(window=days, min_periods=days).std().squeeze()
+
     # Public Inidator 1
     def GoldenCross(self, shortRange, longRange):
         sma_short = self._sma(shortRange)
         sma_long = self._sma(longRange)
-        next_short = sma_short.shift(1)
-        next_long = sma_long.shift(1)
-        golden = 1 if (sma_short < sma_long) & (next_short > next_long) else 0
-        death = -1 if (sma_short > sma_long) & (next_short < next_long) else 0
-        return golden + death
 
-    # # Public Indicator 2
-    # def ind2(self):
-    #     # Public method ind2
-    #     # Implement your logic here
-    #     pass
-    #
+        # Create previous day's SMAs for crossover detection
+        prev_short = sma_short.shift(1)
+        prev_long = sma_long.shift(1)
+
+        # Use crossover logic
+        golden = (prev_short < prev_long) & (sma_short > sma_long)
+        death = (prev_short > prev_long) & (sma_short < sma_long)
+
+        # Create a full-size signal series (to match original dataframe index)
+        signal = pd.Series(0, index=self.dataframe.index)
+        signal[golden] = 1
+        signal[death] = -1
+        return signal
+
+    # Public Indicator 2
+    def BollingerBands(self, days):
+        sma = self._sma(days)
+        std = self._std(days)
+        prices = self.dataframe.iloc[:, 0]
+
+        upper = sma + 2 * std
+        lower = sma - 2 * std
+
+        percent_b = (prices - lower) / (upper - lower)
+        return percent_b
+
+    # sma = self._sma(days)
+    # std = self._std(days)
+    # top_band = sma + (2 * std)
+    # bottom_band = sma - (2 * std)
+    # prices = self.dataframe.iloc[:, 0]
+    # return (prices - bottom_band) / (top_band - bottom_band)
+
     # # Public Indicator 3
     # def ind3(self):
     #     # Public method ind3
@@ -63,9 +92,6 @@ class Indicators:
     # Unlimited PRIVATE methods and indicators
     # These can only be called by methods and indicators in this class
     #
-    def _sma(self, days):
-        sma = self.dataframe.rolling(window=days).mean()
-        return sma.ffill().bfill()
 
     # def _private_method2(self):
     #     # Private method 2
