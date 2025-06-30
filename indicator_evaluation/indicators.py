@@ -28,10 +28,10 @@ class Indicators:
         self.dataframe = dataframe
 
     def _sma(self, days):
-        return self.dataframe.rolling(window=days, min_periods=days).mean().squeeze()
+        return self.dataframe['Close'].rolling(window=days, min_periods=days).mean().squeeze()
 
     def _std(self,days):
-        return self.dataframe.rolling(window=days, min_periods=days).std().squeeze()
+        return self.dataframe['Close'].rolling(window=days, min_periods=days).std().squeeze()
 
     # Public Inidator 1
     def GoldenCross(self, shortRange, longRange):
@@ -56,7 +56,7 @@ class Indicators:
     def BollingerBands(self, days):
         sma = self._sma(days)
         std = self._std(days)
-        prices = self.dataframe.iloc[:, 0]
+        prices = self.dataframe['Close']
 
         upper = sma + 2 * std
         lower = sma - 2 * std
@@ -64,25 +64,72 @@ class Indicators:
         percent_b = (prices - lower) / (upper - lower)
         return percent_b
 
-    # sma = self._sma(days)
-    # std = self._std(days)
-    # top_band = sma + (2 * std)
-    # bottom_band = sma - (2 * std)
-    # prices = self.dataframe.iloc[:, 0]
-    # return (prices - bottom_band) / (top_band - bottom_band)
+    # Public Indicator 3
+    def CCI(self, days):
+        df = self.dataframe
+        tp = (df['High'] + df['Low'] + df['Close']) / 3
+        sma = tp.rolling(window=days).mean()
+        mad = tp.rolling(window=days).apply(lambda x: pd.Series(x).mad(), raw=False)
 
-    # # Public Indicator 3
-    # def ind3(self):
-    #     # Public method ind3
-    #     # Implement your logic here
-    #     pass
-    #
+        cci = (tp - sma) / (0.015 * mad)
+        return cci
+
     # # Public Indicator 4
-    # def ind4(self):
-    #     # Public method ind4
-    #     # Implement your logic here
-    #     pass
-    #
+    def NineCount(self):
+        prices = self.dataframe['Close']
+        count = 0
+        result = []
+
+        for i in range(len(prices)):
+            if i < 4:
+                result.append(0)
+                continue
+
+            curr_close = prices[i]
+            prior_close = prices[i - 4]
+
+            if curr_close > prior_close:
+                count = count + 1 if count >= 0 else 1
+            elif curr_close < prior_close:
+                count = count - 1 if count <= 0 else -1
+            else:
+                count = 0  # reset on tie
+
+            # Cap count at ±9
+            if abs(count) > 9:
+                count = 0
+
+            result.append(count)
+        result_series = pd.Series(result, index=prices.index)
+        signals = pd.Series(0, index=prices.index)
+        signals[result_series == 9] = 1
+        signals[result_series == -9] = -1
+        return signals
+
+    def Stochastic(self, k_period=14, d_period=3):
+        df = self.dataframe
+        low_min = df['Low'].rolling(window=k_period).min()
+        high_max = df['High'].rolling(window=k_period).max()
+        percent_k = 100 * ((df['Close'] - low_min) / (high_max - low_min))
+        percent_d = percent_k.rolling(window=d_period).mean()
+
+        # Shift for crossover detection
+        prev_k = percent_k.shift(1)
+        prev_d = percent_d.shift(1)
+
+        # Buy signal: %K crosses above %D and is below 20
+        buy = (prev_k < prev_d) & (percent_k > percent_d) & (percent_k < 20)
+
+        # Sell signal: %K crosses below %D and is above 80
+        sell = (prev_k > prev_d) & (percent_k < percent_d) & (percent_k > 80)
+
+        # Create signal series
+        signal = pd.Series(0, index=df.index)
+        signal[buy] = 1
+        signal[sell] = -1
+
+        return signal
+
     # # Public Indicator 5
     # def ind5(self):
     #     # Public method ind5
