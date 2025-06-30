@@ -38,15 +38,12 @@ class Indicators:
         sma_short = self._sma(shortRange)
         sma_long = self._sma(longRange)
 
-        # Create previous day's SMAs for crossover detection
         prev_short = sma_short.shift(1)
         prev_long = sma_long.shift(1)
 
-        # Use crossover logic
         golden = (prev_short < prev_long) & (sma_short > sma_long)
         death = (prev_short > prev_long) & (sma_short < sma_long)
 
-        # Create a full-size signal series (to match original dataframe index)
         signal = pd.Series(0, index=self.dataframe.index)
         signal[golden] = 1
         signal[death] = -1
@@ -95,7 +92,6 @@ class Indicators:
             else:
                 count = 0  # reset on tie
 
-            # Cap count at ±9
             if abs(count) > 9:
                 count = 0
 
@@ -113,41 +109,14 @@ class Indicators:
         percent_k = 100 * ((df['Close'] - low_min) / (high_max - low_min))
         percent_d = percent_k.rolling(window=d_period).mean()
 
-        # Shift for crossover detection
         prev_k = percent_k.shift(1)
         prev_d = percent_d.shift(1)
 
-        # Buy signal: %K crosses above %D and is below 20
         buy = (prev_k < prev_d) & (percent_k > percent_d) & (percent_k < 20)
-
-        # Sell signal: %K crosses below %D and is above 80
         sell = (prev_k > prev_d) & (percent_k < percent_d) & (percent_k > 80)
 
-        # Create signal series
         signal = pd.Series(0, index=df.index)
         signal[buy] = 1
         signal[sell] = -1
 
         return signal
-
-    # # Public Indicator 5
-    # def ind5(self):
-    #     # Public method ind5
-    #     # Implement your logic here
-    #     pass
-
-    # Unlimited PRIVATE methods and indicators
-    # These can only be called by methods and indicators in this class
-    #
-
-    # def _private_method2(self):
-    #     # Private method 2
-    #     # Implement any helper functions/indicators or logic here
-    #     pass
-    #
-    # def _private_method3(self):
-    #     # Private method 3
-    #     # Implement any helper functions/indicators or logic here
-    #     pass
-
-    # and so on....
