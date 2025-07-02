@@ -7,6 +7,11 @@ import pandas as pd
 import datetime as dt
 from util import get_data
 
+def author():
+    return "dliu449"
+
+def study_group():
+    return "dliu449"
 
 def get_adjusted_prices(symbol, sd, ed):
     raw_close = get_data([symbol], pd.date_range(sd, ed), colname='Close')[symbol]
@@ -26,7 +31,6 @@ def get_adjusted_prices(symbol, sd, ed):
         'Low': adj_low
     }, index=raw_close.index)
 
-
 def generate_goldenCross(prices, short, long, signals):
     title = 'Golden Cross and Death Cross Signals'
     short = short.dropna()
@@ -44,26 +48,25 @@ def generate_goldenCross(prices, short, long, signals):
     plt.scatter(golden_cross, prices.loc[golden_cross, 'Close'],
                 color='limegreen', marker='^', s=100,
                 edgecolor='darkgreen', linewidth=1,
-                zorder=4, label='Golden Cross (Buy)')
+                zorder=4, label='Golden Cross')
 
     plt.scatter(death_cross, prices.loc[death_cross, 'Close'],
                 color='red', marker='v', s=100,
                 edgecolor='darkred', linewidth=1,
-                zorder=4, label='Death Cross (Sell)')
+                zorder=4, label='Death Cross')
 
 
     plt.title(title, fontsize=14, fontweight='bold')
     plt.xlabel('Date', fontsize=12)
     plt.ylabel('Price', fontsize=12)
-
-    plt.legend(loc='best', framealpha=0.8)
+    plt.legend(loc='lower left')
     plt.grid(True, linestyle=':', alpha=0.3)
 
     plt.tight_layout()
     plt.savefig(f"images/{title.replace(' ', '_')}.png", dpi=300)
     plt.clf()
 
-def generate_bollingerBands(prices, days, std):
+def generate_bollingerBands(prices, days, std, signals):
     title = 'Bollinger Bands with ±2σ'
     sma = days.dropna()
     std = std.dropna()
@@ -78,12 +81,23 @@ def generate_bollingerBands(prices, days, std):
     plt.plot(lower_band, color='red', linewidth=1.5, linestyle='--', label='Lower Band (−2σ)')
     plt.plot(sma, color='orange', linewidth=1, label='Simple Moving Average (SMA)')
 
+    buy_signals = signals[signals < 0].index
+    sell_signals = signals[signals > 1].index
+
+    plt.scatter(buy_signals, prices.loc[buy_signals, 'Close'],
+                color='limegreen', marker='^', s=80,
+                label='Buy Signal', zorder=3)
+
+    plt.scatter(sell_signals, prices.loc[sell_signals, 'Close'],
+                color='red', marker='v', s=80,
+                label='Sell Signal', zorder=3)
+
     plt.title(title)
     plt.xlabel('Date')
     plt.ylabel('Price')
-    plt.legend(loc='upper left')
+    plt.legend(loc='lower left')
     plt.grid(True, linestyle='--', alpha=0.6)
-    plt.axhline(1.0, color='gray', linestyle=':', alpha=0.5)  # if normalized
+    plt.axhline(1.0, color='gray', linestyle=':', alpha=0.5)
     plt.tight_layout()
 
     plt.savefig(f"images/{title.replace(' ', '_')}.png", dpi=300)
@@ -105,8 +119,36 @@ def generate_bollingerBands_signals(signals):
     plt.title(title)
     plt.xlabel('Date')
     plt.ylabel('Bollinger Bands %B Value')
-    plt.legend(loc='upper left')
+    plt.legend(loc='lower left')
     plt.grid(True, linestyle='--', alpha=0.5)
+    plt.tight_layout()
+
+    plt.savefig(f"images/{title.replace(' ', '_')}.png", dpi=300)
+    plt.clf()
+
+def generate_CCI(prices, signals):
+    title = 'CCI '
+    plt.figure(figsize=(12, 6))
+
+    plt.plot(prices['Close'], color='dimgray', linewidth=2, label='Close Price')
+
+    buy_signals = signals[signals < -100].index
+    sell_signals = signals[signals > 100].index
+
+    plt.scatter(buy_signals, prices.loc[buy_signals, 'Close'],
+                color='limegreen', marker='^', s=80,
+                label='Buy Signal', zorder=3)
+
+    plt.scatter(sell_signals, prices.loc[sell_signals, 'Close'],
+                color='red', marker='v', s=80,
+                label='Sell Signal', zorder=3)
+
+    plt.title(title)
+    plt.xlabel('Date')
+    plt.ylabel('Price')
+    plt.legend(loc='lower left')
+    plt.grid(True, linestyle='--', alpha=0.6)
+    plt.axhline(1.0, color='gray', linestyle=':', alpha=0.5)
     plt.tight_layout()
 
     plt.savefig(f"images/{title.replace(' ', '_')}.png", dpi=300)
@@ -125,7 +167,7 @@ def generate_CCI_signals(signals):
     plt.title(title)
     plt.xlabel('Date')
     plt.ylabel('CCI Value')
-    plt.legend(loc='upper left')
+    plt.legend(loc='lower left')
     plt.grid(True, linestyle='--', alpha=0.5)
     plt.tight_layout()
 
@@ -138,16 +180,13 @@ def generate_NineCount_signals(prices, signals):
     plt.figure(figsize=(12, 6))
     plt.plot(prices['Close'], color='dimgray', linewidth=1.5, label='Price')
 
-    # Get signal dates
     buy_signals = signals[signals == -1].index
     sell_signals = signals[signals == 1].index
 
-    # Plot buy signals (green ▲)
     plt.scatter(buy_signals, prices.loc[buy_signals, 'Close'],
                 color='limegreen', marker='^', s=80,
                 label='Buy Signal', zorder=3)
 
-    # Plot sell signals (red ▼)
     plt.scatter(sell_signals, prices.loc[sell_signals, 'Close'],
                 color='red', marker='v', s=80,
                 label='Sell Signal', zorder=3)
@@ -155,9 +194,8 @@ def generate_NineCount_signals(prices, signals):
     plt.title(title, fontsize=14, fontweight='bold')
     plt.xlabel('Date', fontsize=12)
     plt.ylabel('Price', fontsize=12)
-
-    plt.legend(loc='best', framealpha=0.7)
-    plt.grid(True, linestyle='--', alpha=0.3)  # Lighter grid
+    plt.legend(loc='lower left')
+    plt.grid(True, linestyle='--', alpha=0.3)
 
     plt.tight_layout()
     plt.savefig(f"images/{title.replace(' ', '_')}.png", dpi=300)
@@ -169,11 +207,9 @@ def generate_Stochastic_signals(prices, signals):
     plt.figure(figsize=(12, 6))
     plt.plot(prices['Close'], color='dimgray', linewidth=1.5, label='Price')
 
-    # Get signal dates
     buy_signals = signals[signals == 1].index
     sell_signals = signals[signals == -1].index
 
-    # Plot buy signals (green ▲)
     plt.scatter(buy_signals, prices.loc[buy_signals, 'Close'],
                 color='limegreen', marker='^', s=80,
                 label='Buy Signal (Oversold)', zorder=3)
@@ -185,9 +221,8 @@ def generate_Stochastic_signals(prices, signals):
     plt.title(title, fontsize=14, fontweight='bold')
     plt.xlabel('Date', fontsize=12)
     plt.ylabel('Price', fontsize=12)
-
-    plt.legend(loc='best', framealpha=0.7)
-    plt.grid(True, linestyle='--', alpha=0.3)  # Lighter grid
+    plt.legend(loc='lower left')
+    plt.grid(True, linestyle='--', alpha=0.3)
 
     plt.tight_layout()
     plt.savefig(f"images/{title.replace(' ', '_')}.png", dpi=300)
@@ -202,7 +237,7 @@ def generate_plot(bench_norm, tos_norm):
     plt.title(name)
     plt.xlabel('Date')
     plt.ylabel('Normalized Portfolio Value')
-    plt.legend()
+    plt.legend(loc='lower left')
     plt.grid(True)
     plt.savefig(f"images/{name}.png", dpi=300)
 
@@ -248,10 +283,11 @@ if __name__ == "__main__":
     generate_goldenCross(prices, indicator_calculator._sma(5), indicator_calculator._sma(30), signals)
 
     signals = indicator_calculator.BollingerBands(20)
-    generate_bollingerBands(prices, indicator_calculator._sma(20), indicator_calculator._std(20))
+    generate_bollingerBands(prices, indicator_calculator._sma(20), indicator_calculator._std(20), signals)
     generate_bollingerBands_signals(signals)
 
     signals = indicator_calculator.CCI(20)
+    generate_CCI(prices, signals)
     generate_CCI_signals(signals)
 
     signals = indicator_calculator.NineCount()

@@ -23,6 +23,12 @@
 #
 import pandas as pd
 
+def author():
+    return "dliu449"
+
+def study_group():
+    return "dliu449"
+
 class Indicators:
     def __init__(self, dataframe):
         self.dataframe = dataframe
@@ -71,7 +77,7 @@ class Indicators:
         cci = (tp - sma) / (0.015 * mad)
         return cci
 
-    # # Public Indicator 4
+    # Public Indicator 4
     def NineCount(self):
         prices = self.dataframe['Close']
         count = 0
@@ -90,7 +96,7 @@ class Indicators:
             elif curr_close < prior_close:
                 count = count - 1 if count <= 0 else -1
             else:
-                count = 0  # reset on tie
+                count = 0
 
             if abs(count) > 9:
                 count = 0
@@ -102,6 +108,7 @@ class Indicators:
         signals[result_series == -9] = -1
         return signals
 
+    # Public Indicator 5
     def Stochastic(self, k_period=14, d_period=3):
         df = self.dataframe
         low_min = df['Low'].rolling(window=k_period).min()
