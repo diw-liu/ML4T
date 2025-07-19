@@ -27,11 +27,10 @@ GT User ID: dliu449 (replace with your User ID)
 GT ID: 904068698 (replace with your GT ID)  	  	   		 	 	 			  		 			 	 	 		 		 	
 """  		  	   		 	 	 			  		 			 	 	 		 		 	
   		  	   		 	 	 			  		 			 	 	 		 		 	
-import random as rand  		  	   		 	 	 			  		 			 	 	 		 		 	
-  		  	   		 	 	 			  		 			 	 	 		 		 	
-import numpy as np  		  	   		 	 	 			  		 			 	 	 		 		 	
-  		  	   		 	 	 			  		 			 	 	 		 		 	
-  		  	   		 	 	 			  		 			 	 	 		 		 	
+import random as rand
+
+import numpy as np
+
 class QLearner(object):  		  	   		 	 	 			  		 			 	 	 		 		 	
     """  		  	   		 	 	 			  		 			 	 	 		 		 	
     This is a Q learner object.  		  	   		 	 	 			  		 			 	 	 		 		 	
