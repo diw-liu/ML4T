@@ -1,5 +1,4 @@
 import pandas as pd
-import numpy as np
 import datetime as dt
 import matplotlib.pyplot as plt
 
@@ -9,12 +8,6 @@ import marketsimcode as msc
 
 from matplotlib.lines import Line2D
 from util import get_data
-
-def author(self):
-    return "dliu449"
-
-def study_group(self):
-    return "dliu449"
 
 def generate_plot(strat_norm, bench_norm, strat_order, period_type, strategy_type):
     name = f"{period_type} period - {strategy_type} vs Benchmark"
@@ -70,34 +63,49 @@ def generate_metric(strat_norm, bench_norm, period_type, strategy_type):
                       index=['Benchmark', 'Manual Strategy'])
     df.to_csv(f"images/{name.replace(' ', '_')}.txt", sep=',', index=False, header=True)
 
+
 def generate_order(positions, symbol, sd, ed):
     prices = get_data([symbol], pd.date_range(sd, ed))[symbol]
+    orders_list = []
+    current_position = 0
 
     if isinstance(positions, pd.DataFrame):
         positions = positions.squeeze()
 
-    position_change = positions.diff().fillna(positions)
-    position_change = position_change[position_change != 0]
+    for date, target_position in positions.items():
+        if date in prices.index:
+            if target_position != 0 and current_position != target_position:
+                change = target_position - current_position
+                orders_list.append({
+                    'Date': date,
+                    'Symbol': symbol,
+                    'Order': "BUY" if change > 0 else "SELL",
+                    'Shares': abs(change)
+                })
+                current_position = target_position
+    res = pd.DataFrame(orders_list)
 
-    target_position = positions[position_change.index]
-    mask = target_position != 0
-    position_change = position_change[mask]
-
-    res = pd.DataFrame({
-        'Symbol': symbol,
-        'Order': np.where(position_change > 0, 'BUY', 'SELL'),
-        'Shares': position_change.abs().astype(int)
-    }, index=position_change.index)
-
-    res.index.name = 'Date'
+    if res.empty:
+        res = pd.DataFrame(columns=['Date', 'Symbol', 'Order', 'Shares'])
+    else:
+        res.set_index('Date', inplace=True)
 
     last_price_date = prices.index[-1]
+
     if last_price_date not in res.index:
-        res.loc[last_price_date] = [symbol, 'BUY', 0]
-    res.sort_index(inplace=True)
+        new_row = pd.DataFrame({
+            'Date': [last_price_date],
+            'Symbol': [symbol],
+            'Order': ['HOLD'],  # Neutral operation
+            'Shares': [0]
+        })
+        new_row.set_index('Date', inplace=True)
+        res = pd.concat([res, new_row])
+
     return res
 
 def evaluate_performance(strategy, symbol, sd, ed, sv):
+    prices = get_data([symbol], pd.date_range(sd, ed))[symbol]
     strat_trades = strategy.testPolicy(symbol, sd=sd, ed=ed, sv=sv)
 
     strat_order = generate_order(strat_trades, symbol, sd, ed)
@@ -105,7 +113,7 @@ def evaluate_performance(strategy, symbol, sd, ed, sv):
         'Symbol': [symbol, symbol],
         'Order': ['BUY', 'BUY'],
         'Shares': [1000, 0]
-    }, index=[strat_order.index[0], strat_order.index[-1]])
+    }, index=[prices.index[0], prices.index[-1]])
 
     strat_vals = msc.compute_portvals(strat_order)
     benchmark_vals = msc.compute_portvals(benchmark_order)

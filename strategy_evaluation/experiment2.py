@@ -3,13 +3,11 @@ from collections import defaultdict
 
 import matplotlib.pyplot as plt
 import pandas as pd
-import numpy as np
 
 import StrategyLearner as sl
 import marketsimcode as msc
 
 from util import get_data
-
 
 def author():
     return "dliu449"
@@ -37,29 +35,42 @@ def plot_portfolios(title, impact_val_pairs):
 
 def generate_order(positions, symbol, sd, ed):
     prices = get_data([symbol], pd.date_range(sd, ed))[symbol]
+    orders_list = []
+    current_position = 0
 
     if isinstance(positions, pd.DataFrame):
         positions = positions.squeeze()
 
-    position_change = positions.diff().fillna(positions)
-    position_change = position_change[position_change != 0]
+    for date, target_position in positions.items():
+        if date in prices.index:
+            if target_position != 0 and current_position != target_position:
+                change = target_position - current_position
+                orders_list.append({
+                    'Date': date,
+                    'Symbol': symbol,
+                    'Order': "BUY" if change > 0 else "SELL",
+                    'Shares': abs(change)
+                })
+                current_position = target_position
+    res = pd.DataFrame(orders_list)
 
-    target_position = positions[position_change.index]
-    mask = target_position != 0
-    position_change = position_change[mask]
-
-    res = pd.DataFrame({
-        'Symbol': symbol,
-        'Order': np.where(position_change > 0, 'BUY', 'SELL'),
-        'Shares': position_change.abs().astype(int)
-    }, index=position_change.index)
-
-    res.index.name = 'Date'
+    if res.empty:
+        res = pd.DataFrame(columns=['Date', 'Symbol', 'Order', 'Shares'])
+    else:
+        res.set_index('Date', inplace=True)
 
     last_price_date = prices.index[-1]
+
     if last_price_date not in res.index:
-        res.loc[last_price_date] = [symbol, 'BUY', 0]
-    res.sort_index(inplace=True)
+        new_row = pd.DataFrame({
+            'Date': [last_price_date],
+            'Symbol': [symbol],
+            'Order': ['HOLD'],  # Neutral operation
+            'Shares': [0]
+        })
+        new_row.set_index('Date', inplace=True)
+        res = pd.concat([res, new_row])
+
     return res
 
 def average_runs(runs_dict):
