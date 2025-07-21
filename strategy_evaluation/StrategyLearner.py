@@ -72,9 +72,9 @@ class StrategyLearner(object):
         nine = indicators.NineCount()
         stoch = indicators.Stochastic()
 
-        bb = bb_raw.apply(lambda x: -1 if x < -1.0 else (1 if x > 1.0 else 0))
+        bb = bb_raw.apply(lambda x: -1 if x < 0 else (1 if x > 1.0 else 0))
         cci = cci_raw.apply(lambda x: -1 if x < -100 else (1 if x > 100 else 0))
-        nine_signal = nine.apply(lambda x: -1 if x < -8 else (1 if x > 8 else 0))
+        nine_signal = nine.apply(lambda x: -1 if x <= -8 else (1 if x >= 8 else 0))
         stoch_signal = stoch.apply(lambda x: -1 if x < 20 else (1 if x > 80 else 0))
 
         signals = pd.DataFrame({

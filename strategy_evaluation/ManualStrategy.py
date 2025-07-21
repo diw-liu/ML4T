@@ -79,7 +79,7 @@ class ManualStrategy():
         indicator = Indicators(dataframe)
 
         golden_cross_signal = indicator.GoldenCross(5, 30).replace(0, np.nan).ffill().fillna(0)
-        bollinger_band_signals = indicator.BollingerBands(50).fillna(0)
+        bollinger_band_signals = indicator.BollingerBands(30).fillna(0)
         cci_signals = indicator.CCI(20).fillna(0)
         nine_signals = indicator.NineCount().fillna(0)
         stoch_signals = indicator.Stochastic().fillna(0)
@@ -88,9 +88,9 @@ class ManualStrategy():
         bear_signals = (golden_cross_signal < 0).astype(int)
 
         oversold = (
-            ((bollinger_band_signals < -1.0) & (cci_signals < -100)) |
+            ((bollinger_band_signals < 0) & (cci_signals < -100)) |
             ((cci_signals < -100) & (stoch_signals < 20)) |
-            ((bollinger_band_signals < -1.0) & (stoch_signals < 20))
+            ((bollinger_band_signals < 0) & (stoch_signals < 20))
         )
 
         overbought = (

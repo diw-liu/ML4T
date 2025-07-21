@@ -15,10 +15,15 @@ def study_group():
     return "dliu449"
 
 def plot_portfolios(title, manual_vals, learner_vals, benchmark_vals):
-    plt.figure(figsize=(12, 6))
-    plt.plot(manual_vals, 'r-', label='Manual Strategy')
-    plt.plot(learner_vals, 'b-', label='Strategy Learner')
-    plt.plot(benchmark_vals, 'g-', label='Benchmark')
+    plt.figure(figsize=(14, 7))
+
+    manual_cum_ret = manual_vals.iloc[-1] - 1
+    learner_cum_ret = learner_vals.iloc[-1] - 1
+    benchmark_cum_ret = benchmark_vals.iloc[-1] - 1
+
+    plt.plot(manual_vals, 'r-', label=f"Manual Strategy CR: {manual_cum_ret:.6f}")
+    plt.plot(learner_vals, 'b-', label=f"Strategy Learner CR:  CR: {learner_cum_ret:.6f}")
+    plt.plot(benchmark_vals, 'g-', label=f"Benchmark CR: {benchmark_cum_ret:.6f}")
     plt.title(title)
     plt.xlabel('Date')
     plt.ylabel('Normalized Portfolio Value')

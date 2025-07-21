@@ -10,11 +10,14 @@ from matplotlib.lines import Line2D
 from util import get_data
 
 def generate_plot(strat_norm, bench_norm, strat_order, period_type, strategy_type):
-    name = f"{period_type} period - {strategy_type} vs Benchmark"
+    name = f"{period_type} period {strategy_type} vs Benchmark"
     plt.figure(figsize=(14, 7))
 
-    plt.plot(strat_norm, color='red', linewidth=2, label=strategy_type)
-    plt.plot(bench_norm, color='purple', linewidth=2, label='Benchmark')
+    strat_cum_ret = strat_norm.iloc[-1] - 1
+    bench_cum_ret = bench_norm.iloc[-1] - 1
+
+    plt.plot(strat_norm, color='red', linewidth=2, label=f"{strategy_type} CR: {strat_cum_ret:.6f}")
+    plt.plot(bench_norm, color='purple', linewidth=2, label=f"Benchmark CR: {bench_cum_ret:.6f}")
 
     long_entries = strat_order[strat_order['Order'] == "BUY"].index
     short_entries = strat_order[strat_order['Order'] == "SELL"].index
@@ -26,8 +29,8 @@ def generate_plot(strat_norm, bench_norm, strat_order, period_type, strategy_typ
         plt.axvline(x=date, color='black', linestyle='-', alpha=0.7, linewidth=1)
 
     legend_elements = [
-        Line2D([0], [0], color='red', lw=2, label=strategy_type),
-        Line2D([0], [0], color='purple', lw=2, label='Benchmark'),
+        Line2D([0], [0], color='red', lw=2, label=f"{strategy_type} CR: {strat_cum_ret:.6f}"),
+        Line2D([0], [0], color='purple', lw=2, label=f"Benchmark CR: {bench_cum_ret:.6f}"),
         Line2D([0], [0], color='#1f77b4', lw=1, label='LONG Entry'),
         Line2D([0], [0], color='black', lw=1, label='SHORT Entry')
     ]
@@ -38,29 +41,22 @@ def generate_plot(strat_norm, bench_norm, strat_order, period_type, strategy_typ
     plt.legend(handles=legend_elements, loc='best', fontsize=10)
     plt.grid(True, linestyle='--', alpha=0.7)
 
-    strat_cum_ret = strat_norm.iloc[-1] - 1
-    bench_cum_ret = bench_norm.iloc[-1] - 1
-    plt.figtext(0.02, 0.02,
-                f"{strategy_type} CR: {strat_cum_ret:.6f}\nBenchmark CR: {bench_cum_ret:.6f}",
-                bbox={"facecolor": "white", "alpha": 0.7, "pad": 5},
-                fontsize=10, ha='left')
-
     plt.savefig(f"images/{name.replace(' ', '_')}.png", dpi=300, bbox_inches='tight')
     plt.clf()
 
 def generate_metric(strat_norm, bench_norm, period_type, strategy_type):
-    name = f"{period_type} period - {strategy_type} table"
+    name = f"{period_type} period {strategy_type} table"
     strat_daily = strat_norm.pct_change()
     bench_daily = bench_norm.pct_change()
 
     metrics = {
-        'Cumulative Return': [bench_norm.iloc[-1] - 1, bench_norm.iloc[-1] - 1],
+        'Cumulative Return': [bench_norm.iloc[-1] - 1, strat_norm.iloc[-1] - 1],
         'Stdev Daily Returns': [bench_daily.std(), strat_daily.std()],
         'Mean Daily Returns': [bench_daily.mean(), strat_daily.mean()]
     }
 
     df = pd.DataFrame(metrics,
-                      index=['Benchmark', 'Manual Strategy'])
+                      index=['Benchmark', strategy_type])
     df.to_csv(f"images/{name.replace(' ', '_')}.txt", sep=',', index=False, header=True)
 
 

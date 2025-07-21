@@ -19,8 +19,8 @@ def plot_portfolios(title, impact_val_pairs):
     plt.figure(figsize=(14, 7))
 
     for impact, portvals in impact_val_pairs:
-        normed_vals = portvals / portvals.iloc[0]
-        plt.plot(normed_vals, label=f"Impact={impact}", linewidth=2)
+        cum_ret = portvals.iloc[-1] - 1
+        plt.plot(portvals, label=f"Impact={impact} CR: {cum_ret:.6f}", linewidth=2)
 
     plt.title(title, fontsize=14)
     plt.xlabel("Date", fontsize=12)
@@ -84,6 +84,27 @@ def average_runs(runs_dict):
         avg_results.append((impact, avg))
     return avg_results
 
+def generate_metric(impact_val_pairs, period_type):
+    results = []
+
+    for impact, portvals in impact_val_pairs:
+        normed = portvals / portvals.iloc[0]
+        daily_returns = normed.pct_change().dropna()
+
+        cum_return = normed.iloc[-1] - 1
+        stdev_return = daily_returns.std()
+
+        results.append({
+            'Impact': impact,
+            'Cumulative Return': cum_return,
+            'Stdev Daily Returns': stdev_return
+        })
+
+    df = pd.DataFrame(results)
+
+    name = f"{period_type} period metrics"
+    df.to_csv(f"images/{name.replace(' ', '_')}.csv", index=False)
+
 if __name__ == "__main__":
     print("Remember Q from Star Trek? Well, this isn't him")
 
@@ -124,6 +145,9 @@ if __name__ == "__main__":
 
     inSample_data = average_runs(inSample_runs)
     outSample_data = average_runs(outSample_runs)
+
+    generate_metric(inSample_data, "In-sample")
+    generate_metric(outSample_data, "Out-of-sample")
 
     plot_portfolios(
         title=f"In-sample Period Portfolio Comparison with impact",
